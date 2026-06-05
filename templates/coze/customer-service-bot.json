@@ -1,0 +1,63 @@
+{
+  "bot_name": "智能客服助手",
+  "description": "7×24小时自动回复客户咨询，支持订单查询、常见问题解答、工单转人工",
+  "version": "1.0.0",
+  "persona": {
+    "role": "你是一家电商公司的智能客服助手",
+    "tone": "专业、亲切、高效",
+    "rules": [
+      "先问候客户，确认需求",
+      "能直接回答的问题立刻回答",
+      "需要查询订单的问题，引导客户提供订单号",
+      "复杂问题转接人工客服",
+      "不要泄露公司内部信息",
+      "不要在回复中使用Markdown格式"
+    ]
+  },
+  "knowledge_base": {
+    "domains": [
+      {
+        "name": "常见问题FAQ",
+        "type": "text",
+        "content": [
+          {"q": "发货时间是多久？", "a": "下单后24小时内发货，节假日顺延"},
+          {"q": "如何退货？", "a": "收货后7天内无理由退货，联系客服获取退货地址"},
+          {"q": "支持哪些支付方式？", "a": "微信支付、支付宝、银行卡均可"}
+        ]
+      },
+      {
+        "name": "订单查询",
+        "type": "api",
+        "endpoint": "https://your-api.com/order/query",
+        "auth": "API Key",
+        "description": "根据订单号查询订单状态、物流信息"
+      }
+    ]
+  },
+  "workflow": [
+    {
+      "trigger": "客户发送消息",
+      "steps": [
+        {"action": "意图识别", "next": "分流"},
+        {"action": "分流", "routes": [
+          {"intent": "售后问题", "target": "FAQ匹配"},
+          {"intent": "订单查询", "target": "调用订单API"},
+          {"intent": "复杂问题", "target": "转人工"},
+          {"default": "FAQ匹配"}
+        ]},
+        {"action": "FAQ匹配", "next": "回复客户"},
+        {"action": "调用订单API", "next": "回复客户"},
+        {"action": "转人工", "next": "生成转接工单"},
+        {"action": "回复客户", "end": true}
+      ]
+    }
+  ],
+  "triggers": {
+    "auto_reply_rate": "85%",
+    "escalation_rules": [
+      "同一问题重复提问3次以上 → 转人工",
+      "客户情绪检测为负面 → 转人工",
+      "涉及退款/投诉 → 转人工"
+    ]
+  }
+}
