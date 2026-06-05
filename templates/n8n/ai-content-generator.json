@@ -1,0 +1,63 @@
+{
+  "name": "AI 内容批量生成工作流",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "手动触发",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "gpt-4"
+            },
+            {
+              "name": "messages",
+              "value": "[{\"role\":\"system\",\"content\":\"你是一个专业的内容创作者。请根据用户提供的主题，生成一篇优质的自媒体文章。\"},{\"role\":\"user\",\"content\":\"={{$json.topic}}\"}]"
+            },
+            {
+              "name": "temperature",
+              "value": 0.7
+            }
+          ]
+        }
+      },
+      "name": "调用 AI 生成内容",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "operation": "toFile",
+        "options": {}
+      },
+      "name": "保存到文件",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [650, 300]
+    }
+  ],
+  "connections": {
+    "手动触发": {
+      "main": [[{ "node": "调用 AI 生成内容", "type": "main", "index": 0 }]]
+    },
+    "调用 AI 生成内容": {
+      "main": [[{ "node": "保存到文件", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": true,
+  "settings": {},
+  "tags": ["AI", "内容生成", "自媒体"],
+  "id": "workflow-ai-content-generator"
+}
